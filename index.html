@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متحف الذكريات العائلية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #f4efe2; /* لون دافئ كلاسيكي */
+            font-family: 'Tajawal', sans-serif;
+            color: #4a3b32;
+            line-height: 1.8;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        /* إطار خارجي جمالي يحيط بالصفحة */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 12px;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            border: 1px solid #d3c5b0;
+            pointer-events: none;
+            z-index: 999;
+            border-radius: 8px;
+        }
+
+        /* [ الواجهة الأولى ] شاشة الدخول التمهيدية الفاخرة */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            background: radial-gradient(circle, #fffdf9 0%, #f4efe2 100%);
+            z-index: 1001;
+            transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1), opacity 1s ease;
+        }
+
+        /* عند الدخول يتم رفع الواجهة الأولى لأعلى واختفائها */
+        .welcome-screen.hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .welcome-screen h1 {
+            font-family: 'Amiri', serif;
+            font-size: 3.5rem;
+            color: #6d5440;
+            margin-bottom: 20px;
+            animation: fadeInDown 1.2s ease;
+        }
+
+        .welcome-screen p {
+            font-size: 1.35rem;
+            max-width: 750px;
+            color: #5c4c40;
+            margin-bottom: 35px;
+            line-height: 1.9;
+            animation: fadeInUp 1.2s ease;
+        }
+
+        /* زر الدخول وتفعيل الصوت */
+        .enter-btn {
+            background-color: #8a6c53;
+            color: #ffffff;
+            font-size: 1.25rem;
+            padding: 16px 45px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(138, 108, 83, 0.25);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .enter-btn:hover {
+            background-color: #5c4c40;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(138, 108, 83, 0.4);
+        }
+
+        /* [ الواجهة الثانية ] المحتوى الرئيسي للألبوم */
+        .main-wrapper {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s ease 0.5s, transform 1s ease 0.5s;
+        }
+
+        /* إظهار الواجهة الثانية بجمال بعد تفعيل الدخول */
+        .main-wrapper.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* مشغل الصوت بالأسفل يساراً */
+        .audio-container {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            background-color: #ffffff;
+            border: 1px solid #e0d5c1;
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 1s ease 0.5s;
+        }
+
+        .audio-container.show {
+            opacity: 1;
+        }
+
+        .audio-container button {
+            background-color: #8a6c53;
+            border: none;
+            color: #ffffff;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .audio-container button:hover {
+            background-color: #5c4c40;
+        }
+
+        .audio-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #5c4c40;
+        }
+
+        .page-title {
+            font-family: 'Amiri', serif;
+            font-size: 2.8rem;
+            text-align: center;
+            color: #6d5440;
+            margin-bottom: 15px;
+        }
+
+        .page-title::after {
+            content: "✿";
+            display: block;
+            font-size: 1.1rem;
+            color: #c0a680;
+            margin-top: 8px;
+        }
+
+        .intro-text {
+            font-size: 1.2rem;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 50px auto;
+            color: #66564c;
+            line-height: 1.8;
+        }
+
+        /* السلايدر المتطور بأزرار التنقل <> */
+        .photo-slider {
+            position: relative;
+            max-width: 750px;
+            margin: 40px auto;
+            background: #ffffff;
+            border: 12px solid #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+
+        .slide-item {
+            display: none;
+            text-align: center;
+            animation: fadeEffect 0.6s ease-in-out;
+        }
+
+        .slide-item img {
+            width: 100%;
+            height: 480px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        /* أزرار السلايدر المحدثة */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(138, 108, 83, 0.85);
+            color: #ffffff;
+            border: none;
+            font-size: 1.6rem;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background-color: #5c4c40;
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .prev-slide { right: 15px; }
+        .next-slide { left: 15px; }
+
+        .slide-description {
+            background-color: #fdfbf7;
+            padding: 22px;
+            border-top: 1px solid #eee8dc;
+        }
+
+        .slide-description h3 {
+            font-family: 'Amiri', serif;
+            font-size: 1.7rem;
+            color: #6d5440;
+            margin-bottom: 6px;
+        }
+
+        .slide-description p {
+            font-size: 1rem;
+            color: #6b5c52;
+        }
+
+        /* كروت الترابط وتوزيع الأدوار */
+        .family-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 50px;
+        }
+
+        .info-card {
+            background-color: #ffffff;
+            border: 1px solid #e2d7c5;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(138, 108, 83, 0.08);
+            border-color: #c0a680;
+        }
+
+        .info-card i {
+            font-size: 2.2rem;
+            color: #c0a680;
+            margin-bottom: 15px;
+        }
+
+        .info-card h3 {
+            font-family: 'Amiri', serif;
+            font-size: 1.5rem;
+            color: #6d5440;
+            margin-bottom: 10px;
+        }
+
+        .info-card p {
+            font-size: 0.95rem;
+            color: #6b5c52;
+        }
+
+        /* صندوق الدعاء المخصص للأجداد والأحفاد */
+        .duaa-box {
+            background-color: #eae3d2;
+            border: 1px dashed #c0a680;
+            padding: 45px 25px;
+            text-align: center;
+            border-radius: 16px;
+            margin-top: 55px;
+        }
+
+        .duaa-box h2 {
+            font-family: 'Amiri', serif;
+            font-size: 2.2rem;
+            color: #5c4c40;
+            margin-bottom: 15px;
+        }
+
+        .duaa-box p {
+            font-size: 1.15rem;
+            max-width: 750px;
+            margin: 0 auto;
+            color: #4a3b32;
+            font-style: italic;
+        }
+
+        footer {
+            background-color: #eae4d5;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 70px;
+            border-top: 1px solid #d3c5b0;
+        }
+
+        footer p {
+            font-size: 0.95rem;
+            color: #6d5440;
+        }
+
+        /* الرسوم المتحركة للظهور الهادئ */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeEffect {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="https://files.catbox.moe/4av2th.mp4" type="audio/mp4">
+    </audio>
+
+    <section class="welcome-screen" id="welcomeScreen">
+        <h1>ألبوم العائلة ودفء الذكريات</h1>
+        <p>
+            "هنا نجتمع على المحبة والوفاء.. نُحيي ذكرى جدي وجدتي الغاليين بالدعاء الصادق والرحمة والمغفرة، 
+            ونحتفي بنعمة لمتنا أنا وإخوتي، سائلين المولى عز وجل أن يديم بيننا المودة والترابط ويحفظنا دائماً تحت ظله ورضاه."
+        </p>
+        <button class="enter-btn" onclick="enterSite()">ادخل لتصفح الألبوم العائلي</button>
+    </section>
+
+    <div class="audio-container" id="audioControlPanel">
+        <button id="musicToggleBtn" onclick="toggleMusic()"><i class="fa-solid fa-play"></i></button>
+        <span class="audio-label">صوت الشوق والوفاء</span>
+    </div>
+
+    <main class="main-wrapper" id="mainContent">
+        
+        <h2 class="page-title">رابطة الدم والأثر الطيب</h2>
+        <p class="intro-text">
+            يجتمع في هذا الألبوم الحنان الراحل الذي لا يغيب عن خواطرنا متمثلاً في جدي وجدتي رحمة الله عليهما، 
+            والسند الحاضر الذي يشد بعضه بعضاً متمثلاً بي أنا وإخوتي الأعزاء. نجمع هذه الصور لنستشعر الوفاء ونحافظ على عهد المحبة.
+        </p>
+
+        <div class="photo-slider">
+            <button class="nav-btn next-slide" onclick="changeSlide(-1)">&#10094;</button>
+            <button class="nav-btn prev-slide" onclick="changeSlide(1)">&#10095;</button>
+
+            <div class="slide-item">
+                <img src="https://i.ibb.co/d4YhrxPM/IMG-20260714-WA0000.jpg" alt="صورة عائلية 1">
+                <div class="slide-description">
+                    <h3>بركة العمر الجميل</h3>
+                    <p>ملامح دافئة تعبّر عن سنين من الصبر والمودة التي زرعوها في نفوسنا لنحصدها اليوم تماسكاً وحباً.</p>
+                </div>
+            </div>
+
+            <div class="slide-item">
+                <img src="https://i.ibb.co/tMm5y92C/IMG-20260713-WA0014.jpg" alt="صورة عائلية 2">
+                <div class="slide-description">
+                    <h3>بين عطف الماضي وسند الحاضر</h3>
+                    <p>صورة تذكارية تعيد إلينا الأمان الذي عشناه ولا نزال نحافظ عليه مع إخوتي.</p>
+                </div>
+            </div>
+
+            <div class="slide-item">
+                <img src="https://i.ibb.co/RTtbk4FY/Screenshot-Facebook.jpg" alt="صورة عائلية 3">
+                <div class="slide-description">
+                    <h3>بركة اللمة الطيبة</h3>
+                    <p>أرواح نقية غابت عن أعيننا ولكن لم تغب عن دعواتنا اليومية في السجود.</p>
+                </div>
+            </div>
+
+            <div class="slide-item">
+                <img src="https://i.ibb.co/chxCR9rK/FB-IMG-1776208543479.jpg" alt="صورة عائلية 4">
+                <div class="slide-description">
+                    <h3>ميثاق الإخوة والمحبة</h3>
+                    <p>نحن الذين كبرنا على الصدق وبنينا عهداً على ألا يفرقنا شيء في هذا العالم.</p>
+                </div>
+            </div>
+
+            <div class="slide-item">
+                <img src="https://i.ibb.co/JRLfBCNS/FB-IMG-1777736878418.jpg" alt="صورة عائلية 5">
+                <div class="slide-description">
+                    <h3>الذكرى الخالدة</h3>
+                    <p>نسأل الله أن يجعل أثر جدي وجدتي حياً بداخلنا لنبقى متمسكين بقيمنا السامية.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="family-info-grid">
+            
+            <div class="info-card">
+                <i class="fa-solid fa-dove"></i>
+                <h3>دعوات للراحلين</h3>
+                <p>رحم الله جدي وجدتي الغاليين رحمة واسعة من عنده، وغفر لهما، وجعل الفردوس الأعلى مسكناً لهما وجمعنا بهما في جنات النعيم.</p>
+            </div>
+
+            <div class="info-card">
+                <i class="fa-solid fa-people-holding"></i>
+                <h3>أنا وإخوتي</h3>
+                <p>اللهم احفظنا لبعضنا البعض، واجعلنا سنداً حقيقياً في الشدائد والأفراح، وبارك في أعمالنا وأعمارنا بالصلاح والرضا.</p>
+            </div>
+
+            <div class="info-card">
+                <i class="fa-solid fa-hands-holding-heart"></i>
+                <h3>ميراث الأخلاق</h3>
+                <p>القيم الطيبة التي نشأنا عليها هي ميراثنا الحقيقي الذي نفتخر به ونحافظ عليه طوال مسيرتنا وحياتنا.</p>
+            </div>
+
+        </div>
+
+        <section class="duaa-box">
+            <h2>ميثاق الوفاء والوصل العائلي</h2>
+            <p>
+                "اللهم ارحم جدي وجدتي واجعل قبورهما روضة من رياض الجنة. 
+                اللهم واحفظني وإخوتي بحفظك المتين، وادم علينا الألفة والمحبة واجعلنا بارين بذكر من رحلوا، 
+                سائرين على طريق الخير والرضا حتى نلقاك وأنت راضٍ عنا."
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© ألبوم عائلتنا الخاص | باقون على العهد والوفاء</p>
+    </footer>
+
+    <script>
+        // سكريبت تشغيل وحركة سلايدر الصور
+        let currentSlideIndex = 1;
+        displaySlide(currentSlideIndex);
+
+        function changeSlide(direction) {
+            displaySlide(currentSlideIndex += direction);
+        }
+
+        function displaySlide(index) {
+            let i;
+            let slides = document.getElementsByClassName("slide-item");
+            if (index > slides.length) { currentSlideIndex = 1; }    
+            if (index < 1) { currentSlideIndex = slides.length; }
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";  
+            }
+            slides[currentSlideIndex - 1].style.display = "block";  
+        }
+
+        // سكريبت الانتقال بين الواجهات وتشغيل الصوت التلقائي
+        const bgMusic = document.getElementById("bg-music");
+        const musicToggleBtn = document.getElementById("musicToggleBtn");
+        const welcomeScreen = document.getElementById("welcomeScreen");
+        const mainContent = document.getElementById("mainContent");
+        const audioControlPanel = document.getElementById("audioControlPanel");
+
+        function enterSite() {
+            // إضافة كلاس الإخفاء بسلاسة للواجهة الأولى
+            welcomeScreen.classList.add("hidden");
+            
+            // إظهار الواجهة الثانية ولوحة التحكم بالصوت بـ Animation هادئ
+            mainContent.classList.add("show");
+            audioControlPanel.classList.add("show");
+
+            // تفعيل وتشغيل الصوت مباشرة عند ضغط زر الدخول بنجاح
+            bgMusic.play().then(() => {
+                musicToggleBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+            }).catch(error => {
+                console.log("تفاعل المتصفح منع التشغيل التلقائي المباشر: ", error);
+            });
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicToggleBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+            } else {
+                bgMusic.pause();
+                musicToggleBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+            }
+        }
+    </script>
+</body>
+</html>
